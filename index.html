@@ -253,7 +253,7 @@
   </div>
 
 <script>
-// ========== PRODUCT DATA ==========
+// ========== PRODUCT DATA WITH FIXED IMAGES ==========
 const products = [
   { 
     id: 1, 
@@ -320,7 +320,7 @@ function renderProducts() {
     container.innerHTML += `
       <div class="glass-card rounded-2xl overflow-hidden hover:scale-[1.02] transition duration-200">
         <div class="relative">
-          <img src="${p.img}" alt="${p.name}" class="product-img w-full" loading="lazy">
+          <img src="${p.img}" alt="${p.name}" class="product-img w-full" loading="lazy" onerror="this.src='https://via.placeholder.com/400x300/1a2a3a/00ccff?text=${encodeURIComponent(p.name)}'">
           <button onclick="toggleFavorite(${p.id})" 
             class="favorite-btn ${isFav ? 'active' : ''} absolute top-2 right-2 bg-black/50 backdrop-blur-sm rounded-full p-1">
             ${isFav ? '❤️' : '🤍'}
@@ -360,7 +360,7 @@ function renderFavorites() {
     container.innerHTML += `
       <div class="glass-card rounded-2xl overflow-hidden hover:scale-[1.02] transition duration-200">
         <div class="relative">
-          <img src="${p.img}" alt="${p.name}" class="product-img w-full" loading="lazy">
+          <img src="${p.img}" alt="${p.name}" class="product-img w-full" loading="lazy" onerror="this.src='https://via.placeholder.com/400x300/1a2a3a/00ccff?text=${encodeURIComponent(p.name)}'">
           <button onclick="toggleFavorite(${p.id})" 
             class="favorite-btn active absolute top-2 right-2 bg-black/50 backdrop-blur-sm rounded-full p-1">
             ❤️
