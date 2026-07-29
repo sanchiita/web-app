@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberMart · Neon Store</title>
+  <title>NeonTech Hub · Neon Store</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* custom neon glow & dark theme overrides */
     body {
       background: #0b0d15;
       color: #e5e7eb;
@@ -21,13 +20,10 @@
     .glass-card:hover {
       border-color: #00f0ff;
       box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      transform: scale(1.02);
     }
     .neon-text {
       text-shadow: 0 0 8px #00f0ff, 0 0 20px #0077ff;
-    }
-    .neon-border {
-      border: 1px solid #00f0ff;
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
     }
     .btn-neon {
       background: linear-gradient(145deg, #0a1a2a, #112233);
@@ -73,7 +69,48 @@
       background: #000000cc;
       backdrop-filter: blur(3px);
     }
-    /* custom scroll */
+    .product-img {
+      height: 200px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #0f1a2a, #1a2a3a);
+    }
+    .favorite-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: 0.2s;
+      padding: 4px 8px;
+      border-radius: 50%;
+    }
+    .favorite-btn:hover {
+      transform: scale(1.2);
+    }
+    .favorite-btn.active {
+      color: #ff3366;
+      text-shadow: 0 0 20px #ff3366aa;
+    }
+    .page-section {
+      display: none;
+    }
+    .page-section.active {
+      display: block;
+    }
+    .nav-tab {
+      padding: 8px 20px;
+      border-radius: 20px;
+      transition: 0.2s;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .nav-tab.active {
+      background: #1a3b5c;
+      border-color: #00ccff;
+      box-shadow: 0 0 20px #00ccff33;
+    }
+    .nav-tab:hover {
+      border-color: #00ccff44;
+    }
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #0b0d15; }
     ::-webkit-scrollbar-thumb { background: #2d4b6a; border-radius: 12px; }
@@ -85,29 +122,62 @@
   <header class="sticky top-0 z-50 bg-[#0b0f1a]/90 backdrop-blur-md border-b border-[#1f3a5f]">
     <div class="max-w-7xl mx-auto flex items-center justify-between p-4 gap-4">
       <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-400 neon-text tracking-tight">
-        ⚡ CyberMart
+        ⚡ NeonTech Hub
       </h1>
 
       <input id="search" type="text" placeholder="Search gadgets..."
         class="flex-1 max-w-md border border-[#2d4b6a] rounded-full px-4 py-2 bg-[#141c2b] text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition">
 
-      <button onclick="toggleCart()" class="relative text-3xl hover:scale-110 transition">
-        🛒
-        <span id="cartCount"
-          class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold badge-neon">0</span>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleFavorites()" class="relative text-2xl hover:scale-110 transition">
+          ❤️
+          <span id="favCount"
+            class="absolute -top-2 -right-2 bg-pink-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold badge-neon">0</span>
+        </button>
+        <button onclick="toggleCart()" class="relative text-3xl hover:scale-110 transition">
+          🛒
+          <span id="cartCount"
+            class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold badge-neon">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 flex gap-2">
+      <button onclick="switchTab('products')" id="tabProducts" class="nav-tab active text-sm font-medium">
+        🛍️ Products
+      </button>
+      <button onclick="switchTab('favorites')" id="tabFavorites" class="nav-tab text-sm font-medium">
+        ❤️ Favorites
       </button>
     </div>
   </header>
 
   <!-- Hero -->
-  <section class="bg-gradient-to-r from-[#0a1a2a] via-[#142a44] to-[#0a1a2a] text-white text-center py-16 border-b border-[#1f3a5f]">
-    <h2 class="text-4xl md:text-5xl font-bold tracking-wide neon-text">⚡ Neon Deals · 50% Off</h2>
-    <p class="mt-3 text-lg text-cyan-200/80">Smart tech for the future — grab yours now.</p>
+  <section class="bg-gradient-to-r from-[#0a1a2a] via-[#142a44] to-[#0a1a2a] text-white text-center py-12 border-b border-[#1f3a5f]">
+    <h2 class="text-4xl md:text-5xl font-bold tracking-wide neon-text">⚡ Neon Deals · Up to 50% Off</h2>
+    <p class="mt-3 text-lg text-cyan-200/80">Premium tech gadgets for the future — grab yours now.</p>
   </section>
 
-  <!-- Products -->
-  <section class="max-w-7xl mx-auto p-6">
+  <!-- Products Section -->
+  <section id="productsSection" class="page-section active max-w-7xl mx-auto p-6">
     <div id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- Favorites Section -->
+  <section id="favoritesSection" class="page-section max-w-7xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-cyan-300">❤️ Your Favorites</h2>
+      <span id="favCountText" class="text-gray-400">0 items</span>
+    </div>
+    <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Favorites will be rendered here -->
+    </div>
+    <div id="emptyFavorites" class="text-center py-16 text-gray-500">
+      <div class="text-6xl mb-4">💔</div>
+      <p class="text-xl">No favorites yet</p>
+      <p class="text-sm">Click the ❤️ on products to add them here</p>
+    </div>
   </section>
 
   <!-- Overlay -->
@@ -183,29 +253,82 @@
   </div>
 
 <script>
-// ========== DATA ==========
+// ========== PRODUCT DATA ==========
 const products = [
-  { id: 1, name: "Wireless Headphones", price: 1999, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=🎧" },
-  { id: 2, name: "Smart Watch", price: 3499, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=⌚" },
-  { id: 3, name: "Bluetooth Speaker", price: 1499, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=🔊" },
-  { id: 4, name: "Gaming Mouse", price: 999, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=🖱️" }
+  { 
+    id: 1, 
+    name: "Sony WH-1000XM5", 
+    price: 29990, 
+    img: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 2, 
+    name: "Apple Watch Ultra 2", 
+    price: 89990, 
+    img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 3, 
+    name: "JBL Flip 6 Speaker", 
+    price: 9990, 
+    img: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 4, 
+    name: "Razer Viper V2 Pro", 
+    price: 15990, 
+    img: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 5, 
+    name: "MacBook Air M3", 
+    price: 114990, 
+    img: "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 6, 
+    name: "Samsung Galaxy S24", 
+    price: 79990, 
+    img: "https://images.unsplash.com/photo-1610945265064-0e34e6b0f4a7?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 7, 
+    name: "iPad Pro 12.9", 
+    price: 99900, 
+    img: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop&auto=format"
+  },
+  { 
+    id: 8, 
+    name: "Sony A7 IV Camera", 
+    price: 249990, 
+    img: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=300&fit=crop&auto=format"
+  }
 ];
 
 // ========== STATE ==========
 let cart = [];
+let favorites = [];
 let discount = 0;
+let currentTab = 'products';
 
-// ========== RENDER ==========
+// ========== RENDER PRODUCTS ==========
 function renderProducts() {
   const container = document.getElementById("products");
   container.innerHTML = "";
   products.forEach(p => {
+    const isFav = favorites.some(f => f.id === p.id);
     container.innerHTML += `
       <div class="glass-card rounded-2xl overflow-hidden hover:scale-[1.02] transition duration-200">
-        <img src="${p.img}" class="w-full h-48 object-cover bg-[#0b0f1a]">
+        <div class="relative">
+          <img src="${p.img}" alt="${p.name}" class="product-img w-full" loading="lazy">
+          <button onclick="toggleFavorite(${p.id})" 
+            class="favorite-btn ${isFav ? 'active' : ''} absolute top-2 right-2 bg-black/50 backdrop-blur-sm rounded-full p-1">
+            ${isFav ? '❤️' : '🤍'}
+          </button>
+        </div>
         <div class="p-4">
-          <h3 class="font-bold text-white text-lg">${p.name}</h3>
-          <p class="text-cyan-300 font-bold mt-1">₹${p.price}</p>
+          <h3 class="font-bold text-white text-lg truncate">${p.name}</h3>
+          <p class="text-cyan-300 font-bold mt-1">₹${p.price.toLocaleString()}</p>
           <p class="text-yellow-400 text-sm">⭐ 4.5 ★</p>
           <button onclick="addToCart(${p.id})"
             class="mt-3 w-full btn-primary text-white py-2 rounded-lg transition font-medium">
@@ -217,7 +340,97 @@ function renderProducts() {
   });
 }
 
-// ========== CART ==========
+// ========== RENDER FAVORITES ==========
+function renderFavorites() {
+  const container = document.getElementById("favoritesGrid");
+  const emptyMsg = document.getElementById("emptyFavorites");
+  
+  if (favorites.length === 0) {
+    container.innerHTML = "";
+    emptyMsg.style.display = "block";
+    document.getElementById("favCountText").textContent = "0 items";
+    return;
+  }
+  
+  emptyMsg.style.display = "none";
+  document.getElementById("favCountText").textContent = `${favorites.length} items`;
+  
+  container.innerHTML = "";
+  favorites.forEach(p => {
+    container.innerHTML += `
+      <div class="glass-card rounded-2xl overflow-hidden hover:scale-[1.02] transition duration-200">
+        <div class="relative">
+          <img src="${p.img}" alt="${p.name}" class="product-img w-full" loading="lazy">
+          <button onclick="toggleFavorite(${p.id})" 
+            class="favorite-btn active absolute top-2 right-2 bg-black/50 backdrop-blur-sm rounded-full p-1">
+            ❤️
+          </button>
+        </div>
+        <div class="p-4">
+          <h3 class="font-bold text-white text-lg truncate">${p.name}</h3>
+          <p class="text-cyan-300 font-bold mt-1">₹${p.price.toLocaleString()}</p>
+          <p class="text-yellow-400 text-sm">⭐ 4.5 ★</p>
+          <button onclick="addToCart(${p.id})"
+            class="mt-3 w-full btn-primary text-white py-2 rounded-lg transition font-medium">
+            ➕ Add to Cart
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ========== FAVORITES FUNCTIONS ==========
+function toggleFavorite(id) {
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+  
+  const index = favorites.findIndex(f => f.id === id);
+  if (index > -1) {
+    favorites.splice(index, 1);
+  } else {
+    favorites.push({ ...product });
+  }
+  
+  // Update both views
+  renderProducts();
+  renderFavorites();
+  updateFavCount();
+  
+  // If we're on favorites tab, keep showing it
+  if (currentTab === 'favorites') {
+    document.getElementById("favoritesSection").classList.add("active");
+    document.getElementById("productsSection").classList.remove("active");
+  }
+}
+
+function toggleFavorites() {
+  switchTab('favorites');
+}
+
+function updateFavCount() {
+  document.getElementById("favCount").innerText = favorites.length;
+}
+
+// ========== TAB SWITCHING ==========
+function switchTab(tab) {
+  currentTab = tab;
+  
+  // Update tab buttons
+  document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+  if (tab === 'products') {
+    document.getElementById('tabProducts').classList.add('active');
+    document.getElementById('productsSection').classList.add('active');
+    document.getElementById('favoritesSection').classList.remove('active');
+  } else {
+    document.getElementById('tabFavorites').classList.add('active');
+    document.getElementById('favoritesSection').classList.add('active');
+    document.getElementById('productsSection').classList.remove('active');
+    renderFavorites(); // Refresh favorites when switching to tab
+  }
+}
+
+// ========== CART FUNCTIONS ==========
 function addToCart(id) {
   let item = cart.find(i => i.id === id);
   if (item) {
@@ -230,7 +443,6 @@ function addToCart(id) {
 }
 
 function updateCart() {
-  // count
   document.getElementById("cartCount").innerText = cart.reduce((a, b) => a + b.qty, 0);
 
   const itemsContainer = document.getElementById("cartItems");
@@ -243,7 +455,7 @@ function updateCart() {
       <div class="bg-[#1a2332] rounded-xl p-3 border border-[#2d4b6a]/50 flex justify-between items-center">
         <div>
           <h4 class="font-semibold text-white">${item.name}</h4>
-          <p class="text-sm text-gray-400">Qty: ${item.qty}  ·  ₹${item.price}</p>
+          <p class="text-sm text-gray-400">Qty: ${item.qty}  ·  ₹${item.price.toLocaleString()}</p>
         </div>
         <button onclick="removeItem(${item.id})" class="text-red-400 hover:text-red-300 text-sm bg-red-900/30 px-3 py-1 rounded-full border border-red-700/40 hover:bg-red-800/40 transition">
           ✕
@@ -252,11 +464,10 @@ function updateCart() {
     `;
   });
 
-  // totals
-  document.getElementById("total").innerText = total;
-  document.getElementById("discount").innerText = discount;
+  document.getElementById("total").innerText = total.toLocaleString();
+  document.getElementById("discount").innerText = discount.toLocaleString();
   const payable = Math.max(0, total - discount);
-  document.getElementById("payable").innerText = payable.toFixed(2);
+  document.getElementById("payable").innerText = payable.toLocaleString();
 }
 
 function removeItem(id) {
@@ -266,7 +477,6 @@ function removeItem(id) {
   updateCart();
 }
 
-// ========== COUPON ==========
 function applyCoupon() {
   let code = document.getElementById("coupon").value.trim();
   let total = cart.reduce((a, b) => a + b.price * b.qty, 0);
@@ -279,13 +489,11 @@ function applyCoupon() {
   updateCart();
 }
 
-// ========== DRAWER ==========
 function toggleCart() {
   document.getElementById("cartDrawer").classList.toggle("translate-x-full");
   document.getElementById("overlay").classList.toggle("hidden");
 }
 
-// ========== CHECKOUT ==========
 function showCheckout() {
   if (cart.length === 0) {
     alert("🛒 Your cart is empty.");
@@ -302,18 +510,14 @@ function placeOrder() {
     return;
   }
 
-  // reset
   cart = [];
   discount = 0;
   updateCart();
   document.getElementById("checkout").classList.add("hidden");
   document.getElementById("cartDrawer").classList.add("translate-x-full");
   document.getElementById("overlay").classList.add("hidden");
-
-  // show success
   document.getElementById("success").classList.remove("hidden");
 
-  // clear fields
   name.value = "";
   address.value = "";
 }
@@ -334,7 +538,9 @@ document.getElementById("search").addEventListener("input", e => {
 
 // ========== INIT ==========
 renderProducts();
+renderFavorites();
 updateCart();
+updateFavCount();
 </script>
 
 </body>
