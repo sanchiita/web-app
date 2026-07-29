@@ -3,31 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TechStore</title>
+  <title>CyberMart · Neon Store</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* custom neon glow & dark theme overrides */
+    body {
+      background: #0b0d15;
+      color: #e5e7eb;
+    }
+    .glass-card {
+      background: rgba(20, 25, 40, 0.7);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(0, 255, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      transition: all 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: #00f0ff;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    }
+    .neon-text {
+      text-shadow: 0 0 8px #00f0ff, 0 0 20px #0077ff;
+    }
+    .neon-border {
+      border: 1px solid #00f0ff;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+    .btn-neon {
+      background: linear-gradient(145deg, #0a1a2a, #112233);
+      border: 1px solid #00ccff;
+      color: #e0f2ff;
+      transition: 0.2s;
+    }
+    .btn-neon:hover {
+      background: #00ccff22;
+      border-color: #66f0ff;
+      box-shadow: 0 0 20px #00ccff55;
+      color: white;
+    }
+    .btn-primary {
+      background: #1a3b5c;
+      border: 1px solid #3a8bbf;
+    }
+    .btn-primary:hover {
+      background: #2a5a7a;
+      border-color: #7ac4ff;
+      box-shadow: 0 0 24px #0088ff55;
+    }
+    .cart-drawer {
+      background: #111827;
+      border-left: 2px solid #1f3a5f;
+      box-shadow: -8px 0 40px #000000aa;
+    }
+    .input-dark {
+      background: #1a2332;
+      border: 1px solid #2d4b6a;
+      color: #e2e8f0;
+    }
+    .input-dark:focus {
+      border-color: #00ccff;
+      box-shadow: 0 0 16px #00ccff33;
+      outline: none;
+    }
+    .badge-neon {
+      background: #ff3366;
+      box-shadow: 0 0 16px #ff3366aa;
+    }
+    .overlay-dark {
+      background: #000000cc;
+      backdrop-filter: blur(3px);
+    }
+    /* custom scroll */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0d15; }
+    ::-webkit-scrollbar-thumb { background: #2d4b6a; border-radius: 12px; }
+  </style>
 </head>
-<body class="bg-gray-100">
+<body>
 
   <!-- Header -->
-  <header class="sticky top-0 bg-white shadow z-50">
+  <header class="sticky top-0 z-50 bg-[#0b0f1a]/90 backdrop-blur-md border-b border-[#1f3a5f]">
     <div class="max-w-7xl mx-auto flex items-center justify-between p-4 gap-4">
-      <h1 class="text-2xl font-bold text-blue-600">TechStore</h1>
+      <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-400 neon-text tracking-tight">
+        ⚡ CyberMart
+      </h1>
 
-      <input id="search" type="text" placeholder="Search products..."
-        class="flex-1 max-w-md border rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <input id="search" type="text" placeholder="Search gadgets..."
+        class="flex-1 max-w-md border border-[#2d4b6a] rounded-full px-4 py-2 bg-[#141c2b] text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition">
 
-      <button onclick="toggleCart()" class="relative text-3xl">
+      <button onclick="toggleCart()" class="relative text-3xl hover:scale-110 transition">
         🛒
         <span id="cartCount"
-          class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+          class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold badge-neon">0</span>
       </button>
     </div>
   </header>
 
   <!-- Hero -->
-  <section class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white text-center py-16">
-    <h2 class="text-4xl font-bold">Latest Tech Gadgets at 50% Off.</h2>
-    <p class="mt-3 text-lg">Grab your favourite gadgets today.</p>
+  <section class="bg-gradient-to-r from-[#0a1a2a] via-[#142a44] to-[#0a1a2a] text-white text-center py-16 border-b border-[#1f3a5f]">
+    <h2 class="text-4xl md:text-5xl font-bold tracking-wide neon-text">⚡ Neon Deals · 50% Off</h2>
+    <p class="mt-3 text-lg text-cyan-200/80">Smart tech for the future — grab yours now.</p>
   </section>
 
   <!-- Products -->
@@ -37,40 +112,41 @@
 
   <!-- Overlay -->
   <div id="overlay" onclick="toggleCart()"
-    class="hidden fixed inset-0 bg-black/40 z-40"></div>
+    class="hidden fixed inset-0 overlay-dark z-40"></div>
 
   <!-- Cart Drawer -->
   <aside id="cartDrawer"
-    class="fixed top-0 right-0 h-full w-96 bg-white shadow-xl translate-x-full transition-transform duration-300 z-50 flex flex-col">
+    class="fixed top-0 right-0 h-full w-96 cart-drawer shadow-2xl translate-x-full transition-transform duration-300 z-50 flex flex-col">
 
-    <div class="flex justify-between items-center p-4 border-b">
-      <h2 class="text-xl font-bold">Shopping Cart</h2>
-      <button onclick="toggleCart()" class="text-2xl">&times;</button>
+    <div class="flex justify-between items-center p-4 border-b border-[#1f3a5f]">
+      <h2 class="text-xl font-bold text-cyan-300">🛍️ Cart</h2>
+      <button onclick="toggleCart()" class="text-3xl text-gray-300 hover:text-white">&times;</button>
     </div>
 
     <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
-    <div class="border-t p-4 space-y-3">
+    <div class="border-t border-[#1f3a5f] p-4 space-y-3 bg-[#0f172a]">
 
-      <input id="coupon" placeholder="Promo Code"
-        class="w-full border rounded px-3 py-2">
+      <div class="flex gap-2">
+        <input id="coupon" placeholder="Promo Code (DISCOUNT10)"
+          class="flex-1 input-dark rounded px-3 py-2 text-sm">
+        <button onclick="applyCoupon()"
+          class="btn-neon px-4 py-2 rounded text-sm font-medium">
+          Apply
+        </button>
+      </div>
 
-      <button onclick="applyCoupon()"
-        class="w-full bg-blue-600 text-white rounded py-2 hover:bg-blue-700">
-        Apply Coupon
-      </button>
-
-      <div class="text-sm">
-        <p>Total: ₹<span id="total">0</span></p>
-        <p>Discount: ₹<span id="discount">0</span></p>
-        <p class="font-bold text-lg">
-          Payable: ₹<span id="payable">0</span>
-        </p>
+      <div class="text-sm space-y-1 text-gray-300">
+        <div class="flex justify-between"><span>Total</span> <span>₹<span id="total">0</span></span></div>
+        <div class="flex justify-between text-green-400"><span>Discount</span> <span>−₹<span id="discount">0</span></span></div>
+        <div class="flex justify-between text-lg font-bold text-white border-t border-[#2d4b6a] pt-2">
+          <span>Payable</span> <span class="text-cyan-300">₹<span id="payable">0</span></span>
+        </div>
       </div>
 
       <button onclick="showCheckout()"
-        class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
-        Proceed to Checkout
+        class="w-full bg-gradient-to-r from-green-600 to-emerald-700 text-white py-2.5 rounded hover:shadow-lg hover:shadow-emerald-500/30 transition font-medium">
+        ⚡ Checkout
       </button>
 
     </div>
@@ -78,252 +154,187 @@
 
   <!-- Checkout Modal -->
   <div id="checkout"
-    class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-
-    <div class="bg-white rounded-xl p-6 w-96">
-      <h2 class="text-xl font-bold mb-4">Checkout</h2>
-
+    class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-[#101a2a] rounded-2xl p-6 w-96 border border-[#2d4b6a] shadow-2xl shadow-cyan-900/30">
+      <h2 class="text-2xl font-bold text-cyan-300 mb-4">📦 Checkout</h2>
       <input id="name" placeholder="Customer Name"
-        class="w-full border rounded px-3 py-2 mb-3">
-
-      <textarea id="address"
-        placeholder="Delivery Address"
-        class="w-full border rounded px-3 py-2 mb-4"></textarea>
-
+        class="w-full input-dark rounded px-3 py-2 mb-3">
+      <textarea id="address" placeholder="Delivery Address"
+        class="w-full input-dark rounded px-3 py-2 mb-4 h-20"></textarea>
       <button onclick="placeOrder()"
-        class="w-full bg-green-600 text-white py-2 rounded">
-        Place Order
+        class="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded font-semibold transition shadow-lg shadow-green-700/30">
+        ✅ Place Order
       </button>
-
     </div>
   </div>
 
   <!-- Success Popup -->
   <div id="success"
-    class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-
-    <div class="bg-white rounded-xl shadow-xl p-8 text-center">
-      <div class="text-6xl text-green-500">✔</div>
-      <h2 class="text-2xl font-bold mt-2">
-        Order Placed Successfully!
-      </h2>
-      <p>Your Order ID is <b>#1024</b></p>
+    class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-[#0f1a2a] rounded-2xl shadow-2xl border border-cyan-400/40 p-8 text-center max-w-sm w-full">
+      <div class="text-6xl text-green-400 drop-shadow-[0_0_20px_#00ff88]">✔</div>
+      <h2 class="text-2xl font-bold text-white mt-2">Order Placed!</h2>
+      <p class="text-gray-300">Order ID <b class="text-cyan-300">#1024</b></p>
       <button onclick="closeSuccess()"
-        class="mt-4 bg-blue-600 text-white px-5 py-2 rounded">
+        class="mt-5 bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-2 rounded-lg transition shadow-lg shadow-cyan-500/30">
         OK
       </button>
     </div>
-
   </div>
 
 <script>
-
-const products=[
-{id:1,name:"Wireless Headphones",price:1999,img:"https://via.placeholder.com/300"},
-{id:2,name:"Smart Watch",price:3499,img:"https://via.placeholder.com/300"},
-{id:3,name:"Bluetooth Speaker",price:1499,img:"https://via.placeholder.com/300"},
-{id:4,name:"Gaming Mouse",price:999,img:"https://via.placeholder.com/300"}
+// ========== DATA ==========
+const products = [
+  { id: 1, name: "Wireless Headphones", price: 1999, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=🎧" },
+  { id: 2, name: "Smart Watch", price: 3499, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=⌚" },
+  { id: 3, name: "Bluetooth Speaker", price: 1499, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=🔊" },
+  { id: 4, name: "Gaming Mouse", price: 999, img: "https://via.placeholder.com/300/1a2a3a/00ccff?text=🖱️" }
 ];
 
-let cart=[];
-let discount=0;
+// ========== STATE ==========
+let cart = [];
+let discount = 0;
 
-function renderProducts(){
+// ========== RENDER ==========
+function renderProducts() {
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+  products.forEach(p => {
+    container.innerHTML += `
+      <div class="glass-card rounded-2xl overflow-hidden hover:scale-[1.02] transition duration-200">
+        <img src="${p.img}" class="w-full h-48 object-cover bg-[#0b0f1a]">
+        <div class="p-4">
+          <h3 class="font-bold text-white text-lg">${p.name}</h3>
+          <p class="text-cyan-300 font-bold mt-1">₹${p.price}</p>
+          <p class="text-yellow-400 text-sm">⭐ 4.5 ★</p>
+          <button onclick="addToCart(${p.id})"
+            class="mt-3 w-full btn-primary text-white py-2 rounded-lg transition font-medium">
+            ➕ Add to Cart
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
 
-const container=document.getElementById("products");
-container.innerHTML="";
+// ========== CART ==========
+function addToCart(id) {
+  let item = cart.find(i => i.id === id);
+  if (item) {
+    item.qty++;
+  } else {
+    let p = products.find(x => x.id === id);
+    cart.push({ ...p, qty: 1 });
+  }
+  updateCart();
+}
 
-products.forEach(p=>{
+function updateCart() {
+  // count
+  document.getElementById("cartCount").innerText = cart.reduce((a, b) => a + b.qty, 0);
 
-container.innerHTML+=`
-<div class="bg-white rounded-xl shadow hover:shadow-2xl transition overflow-hidden">
+  const itemsContainer = document.getElementById("cartItems");
+  itemsContainer.innerHTML = "";
+  let total = 0;
 
-<img src="${p.img}" class="w-full h-48 object-cover">
+  cart.forEach(item => {
+    total += item.price * item.qty;
+    itemsContainer.innerHTML += `
+      <div class="bg-[#1a2332] rounded-xl p-3 border border-[#2d4b6a]/50 flex justify-between items-center">
+        <div>
+          <h4 class="font-semibold text-white">${item.name}</h4>
+          <p class="text-sm text-gray-400">Qty: ${item.qty}  ·  ₹${item.price}</p>
+        </div>
+        <button onclick="removeItem(${item.id})" class="text-red-400 hover:text-red-300 text-sm bg-red-900/30 px-3 py-1 rounded-full border border-red-700/40 hover:bg-red-800/40 transition">
+          ✕
+        </button>
+      </div>
+    `;
+  });
 
-<div class="p-4">
+  // totals
+  document.getElementById("total").innerText = total;
+  document.getElementById("discount").innerText = discount;
+  const payable = Math.max(0, total - discount);
+  document.getElementById("payable").innerText = payable.toFixed(2);
+}
 
-<h3 class="font-bold">${p.name}</h3>
+function removeItem(id) {
+  cart = cart.filter(i => i.id !== id);
+  discount = 0;
+  document.getElementById("coupon").value = "";
+  updateCart();
+}
 
-<p class="text-blue-600 font-bold mt-2">₹${p.price}</p>
+// ========== COUPON ==========
+function applyCoupon() {
+  let code = document.getElementById("coupon").value.trim();
+  let total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  if (code === "DISCOUNT10") {
+    discount = total * 0.10;
+  } else {
+    discount = 0;
+    alert("❌ Invalid coupon code. Try 'DISCOUNT10'");
+  }
+  updateCart();
+}
 
-<p class="text-yellow-500">4.5★</p>
+// ========== DRAWER ==========
+function toggleCart() {
+  document.getElementById("cartDrawer").classList.toggle("translate-x-full");
+  document.getElementById("overlay").classList.toggle("hidden");
+}
 
-<button onclick="addToCart(${p.id})"
-class="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-Add to Cart
-</button>
+// ========== CHECKOUT ==========
+function showCheckout() {
+  if (cart.length === 0) {
+    alert("🛒 Your cart is empty.");
+    return;
+  }
+  document.getElementById("checkout").classList.remove("hidden");
+}
 
-</div>
+function placeOrder() {
+  const name = document.getElementById("name");
+  const address = document.getElementById("address");
+  if (name.value.trim() === "" || address.value.trim() === "") {
+    alert("⚠️ Please fill in all fields.");
+    return;
+  }
 
-</div>
-`;
+  // reset
+  cart = [];
+  discount = 0;
+  updateCart();
+  document.getElementById("checkout").classList.add("hidden");
+  document.getElementById("cartDrawer").classList.add("translate-x-full");
+  document.getElementById("overlay").classList.add("hidden");
 
+  // show success
+  document.getElementById("success").classList.remove("hidden");
+
+  // clear fields
+  name.value = "";
+  address.value = "";
+}
+
+function closeSuccess() {
+  document.getElementById("success").classList.add("hidden");
+}
+
+// ========== SEARCH ==========
+document.getElementById("search").addEventListener("input", e => {
+  const text = e.target.value.toLowerCase();
+  const cards = document.querySelectorAll("#products > div");
+  cards.forEach((card, index) => {
+    const name = products[index]?.name.toLowerCase() || "";
+    card.style.display = name.includes(text) ? "block" : "none";
+  });
 });
 
-}
-
-function addToCart(id){
-
-let item=cart.find(i=>i.id===id);
-
-if(item){
-item.qty++;
-}else{
-let p=products.find(x=>x.id===id);
-cart.push({...p,qty:1});
-}
-
-updateCart();
-
-}
-
-function updateCart(){
-
-document.getElementById("cartCount").innerText=
-cart.reduce((a,b)=>a+b.qty,0);
-
-let items=document.getElementById("cartItems");
-
-items.innerHTML="";
-
-let total=0;
-
-cart.forEach(item=>{
-
-total+=item.price*item.qty;
-
-items.innerHTML+=`
-
-<div class="border rounded p-3">
-
-<h3 class="font-bold">${item.name}</h3>
-
-<p>Qty: ${item.qty}</p>
-
-<p>₹${item.price}</p>
-
-<button onclick="removeItem(${item.id})"
-class="text-red-500">
-Remove
-</button>
-
-</div>
-
-`;
-
-});
-
-document.getElementById("total").innerText=total;
-
-document.getElementById("discount").innerText=discount;
-
-document.getElementById("payable").innerText=
-(total-discount).toFixed(2);
-
-}
-
-function removeItem(id){
-
-cart=cart.filter(i=>i.id!==id);
-
-discount=0;
-
-document.getElementById("coupon").value="";
-
-updateCart();
-
-}
-
-function toggleCart(){
-
-document.getElementById("cartDrawer")
-.classList.toggle("translate-x-full");
-
-document.getElementById("overlay")
-.classList.toggle("hidden");
-
-}
-
-function applyCoupon(){
-
-let code=document.getElementById("coupon").value.trim();
-
-let total=cart.reduce((a,b)=>a+b.price*b.qty,0);
-
-if(code==="DISCOUNT10"){
-discount=total*0.10;
-}else{
-discount=0;
-alert("Invalid Coupon");
-}
-
-updateCart();
-
-}
-
-function showCheckout(){
-
-if(cart.length===0){
-alert("Cart Empty");
-return;
-}
-
-document.getElementById("checkout").classList.remove("hidden");
-
-}
-
-function placeOrder(){
-
-if(name.value===""||address.value===""){
-alert("Fill all fields");
-return;
-}
-
-cart=[];
-
-discount=0;
-
-updateCart();
-
-document.getElementById("checkout").classList.add("hidden");
-
-document.getElementById("cartDrawer")
-.classList.add("translate-x-full");
-
-document.getElementById("overlay")
-.classList.add("hidden");
-
-document.getElementById("success")
-.classList.remove("hidden");
-
-}
-
-function closeSuccess(){
-
-document.getElementById("success").classList.add("hidden");
-
-}
-
-document.getElementById("search")
-.addEventListener("input",e=>{
-
-const text=e.target.value.toLowerCase();
-
-document.querySelectorAll("#products>div")
-.forEach((card,index)=>{
-
-card.style.display=
-products[index].name.toLowerCase().includes(text)
-?"block":"none";
-
-});
-
-});
-
+// ========== INIT ==========
 renderProducts();
-
 updateCart();
-
 </script>
 
 </body>
