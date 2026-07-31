@@ -114,6 +114,10 @@
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #0b0d15; }
     ::-webkit-scrollbar-thumb { background: #2d4b6a; border-radius: 12px; }
+
+    /* DB panel styles */
+    #dbBtn { right: 22px; bottom: 22px; }
+    #dbPanel { right: 22px; bottom: 80px; }
   </style>
 </head>
 <body>
@@ -126,7 +130,7 @@
       </h1>
 
       <input id="search" type="text" placeholder="Search gadgets..."
-        class="flex-1 max-w-md border border-[#2d4b6a] rounded-full px-4 py-2 bg-[#141c2b] text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition">
+        class="flex-1 max-w-md border border-[#2d4b6a] rounded-full px-4 py-2 bg-[#141c2b] text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-tr[...]">
 
       <div class="flex items-center gap-3">
         <button onclick="toggleFavorites()" class="relative text-2xl hover:scale-110 transition">
@@ -251,6 +255,21 @@
       </button>
     </div>
   </div>
+
+<!-- Firebase DB panel button + panel -->
+<button id="dbBtn" onclick="toggleDbPanel()" class="fixed z-50 bg-cyan-500 text-white p-3 rounded-full shadow-lg">DB</button>
+<div id="dbPanel" class="hidden fixed z-50 w-80 p-4 glass-card rounded-lg">
+  <h3 class="text-white font-semibold mb-2">Firebase RTDB — User Field</h3>
+  <input id="dbUserId" placeholder="User ID" class="input-dark w-full mb-2 p-2 rounded">
+  <input id="dbFieldName" placeholder="Field (e.g., रिल)" class="input-dark w-full mb-2 p-2 rounded" value="रिल">
+  <input id="dbNewValue" placeholder="New Value" class="input-dark w-full mb-2 p-2 rounded">
+  <div class="flex gap-2">
+    <button onclick="findField()" class="btn-neon px-3 py-1 rounded">Find</button>
+    <button onclick="updateField()" class="btn-primary px-3 py-1 rounded text-white">Update</button>
+    <button onclick="toggleDbPanel()" class="px-3 py-1 rounded bg-gray-700 text-white">Close</button>
+  </div>
+  <div id="dbResult" class="text-sm text-gray-300 mt-2 break-words"></div>
+</div>
 
 <script>
 // ========== PRODUCT DATA WITH FIXED IMAGES ==========
@@ -541,6 +560,94 @@ renderProducts();
 renderFavorites();
 updateCart();
 updateFavCount();
+</script>
+
+<!-- Firebase RTDB helper (module) -->
+<script type="module">
+  // IMPORTANT: Replace the firebaseConfig values with your project's config.
+  // You can find these in the Firebase console -> Project settings -> SDK setup and configuration.
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+  import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "REPLACE_API_KEY",
+    authDomain: "REPLACE_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://REPLACE_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "REPLACE_PROJECT_ID",
+    storageBucket: "REPLACE_PROJECT_ID.appspot.com",
+    messagingSenderId: "REPLACE_SENDER_ID",
+    appId: "REPLACE_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // Toggle DB panel
+  window.toggleDbPanel = function() {
+    const panel = document.getElementById('dbPanel');
+    panel.classList.toggle('hidden');
+  }
+
+  // Find the field (e.g., 'रिल') under users/{userId}/{field}
+  window.findField = async function() {
+    const userId = document.getElementById('dbUserId').value.trim();
+    const field = document.getElementById('dbFieldName').value.trim();
+    const resultEl = document.getElementById('dbResult');
+    resultEl.textContent = '';
+    if (!userId || !field) {
+      resultEl.textContent = 'Enter user ID and field name (e.g., "रिल").';
+      return;
+    }
+
+    try {
+      const snap = await get(ref(db, `users/${userId}/${field}`));
+      if (snap && snap.exists && snap.exists()) {
+        const val = snap.val();
+        resultEl.textContent = 'Found: ' + JSON.stringify(val);
+        // populate new value input for convenience
+        document.getElementById('dbNewValue').value = typeof val === 'object' ? JSON.stringify(val) : val;
+      } else {
+        resultEl.textContent = 'No value found for that field.';
+      }
+    } catch (err) {
+      console.error(err);
+      resultEl.textContent = 'Error reading DB: ' + err.message;
+    }
+  }
+
+  // Update (or create) the field under users/{userId}/{field}
+  window.updateField = async function() {
+    const userId = document.getElementById('dbUserId').value.trim();
+    const field = document.getElementById('dbFieldName').value.trim();
+    let newVal = document.getElementById('dbNewValue').value;
+    const resultEl = document.getElementById('dbResult');
+    resultEl.textContent = '';
+
+    if (!userId || !field) {
+      resultEl.textContent = 'Enter user ID and field name.';
+      return;
+    }
+
+    // Try to parse JSON if user entered an object
+    try {
+      newVal = newVal.trim();
+      if ((newVal.startsWith('{') && newVal.endsWith('}')) || (newVal.startsWith('[') && newVal.endsWith(']'))) {
+        newVal = JSON.parse(newVal);
+      }
+    } catch (err) {
+      resultEl.textContent = 'Invalid JSON in new value: ' + err.message;
+      return;
+    }
+
+    try {
+      // Use update at users/{userId} to set just this field (merging other keys)
+      await update(ref(db, `users/${userId}`), { [field]: newVal });
+      resultEl.textContent = 'Updated successfully.';
+    } catch (err) {
+      console.error(err);
+      resultEl.textContent = 'Error updating DB: ' + err.message;
+    }
+  }
 </script>
 
 </body>
